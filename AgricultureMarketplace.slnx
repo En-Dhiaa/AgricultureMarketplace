@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AgricultureMarketplace.Application/AgricultureMarketplace.Application.csproj" />
+  <Project Path="AgricultureMarketplace.Domain/AgricultureMarketplace.Domain.csproj" />
+  <Project Path="AgricultureMarketplace.Infrastructure/AgricultureMarketplace.Infrastructure.csproj" />
+  <Project Path="AgricultureMarketplace/AgricultureMarketplace.API.csproj" />
+</Solution>

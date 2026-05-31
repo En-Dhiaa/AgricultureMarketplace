@@ -1,7 +1,11 @@
-﻿using AgricultureMarketplace.Application.DTOs.Auth;
+﻿using AgricultureMarketplace.Application.Common.Responses;
+using AgricultureMarketplace.Application.DTOs.Auth;
+using AgricultureMarketplace.Application.Features.Auth.Commands;
 using AgricultureMarketplace.Application.Interfaces;
 using AgricultureMarketplace.Infrastructure.Persistence;
 using AgricultureMarketplace.Infrastructure.Services;
+using MediatR;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,32 +18,53 @@ public class AuthController : ControllerBase
     private readonly IAuthService _auth;
     private readonly AppDbContext _context;
     private readonly JwtService _jwt;
+    private readonly IMediator _mediator;
 
     public AuthController(
         IAuthService auth,
         AppDbContext context,
+        IMediator mediator,
         JwtService jwt)
     {
         _auth = auth;
         _context = context;
         _jwt = jwt;
+        _mediator = mediator;
     }
+
+
 
     [HttpPost("register")]
     public async Task<IActionResult> Register(RegisterDto dto)
     {
         var result = await _auth.RegisterAsync(dto);
 
-        return Ok(result);
+        return Ok(
+            ApiResponse<AuthResponseDto>.SuccessResponse(
+                result,
+                "User registered successfully"
+            )
+        );
     }
+
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login(LoginDto dto)
+    public async Task<IActionResult> Login(
+        LoginCommand command)
     {
-        var result = await _auth.LoginAsync(dto);
+        var result =
+            await _mediator.Send(command);
 
-        return Ok(result);
+        return Ok(
+            ApiResponse<AuthResponseDto>
+                .SuccessResponse(
+                    result,
+                    "Login successful"
+                )
+        );
     }
+
+
 
     [HttpPost("refresh")]
     public async Task<IActionResult> Refresh(string refreshToken)
@@ -62,30 +87,81 @@ public class AuthController : ControllerBase
         });
     }
 
+    [HttpPost("verify-otp")]
+    public async Task<IActionResult> VerifyOtp(
+    VerifyOtpDto dto)
+    {
+        var result = await _auth.VerifyOtpAsync(dto);
+
+        if (!result)
+            return BadRequest("Invalid or expired code");
+
+        return Ok("Account verified successfully");
+    }
 
     [HttpPost("verify-email")]
-    public async Task<IActionResult> VerifyEmail(string token)
+    public async Task<IActionResult> VerifyEmail(VerifyEmailDto dto)
     {
-        var user = await _context.Users
-            .FirstOrDefaultAsync(
-                x => x.EmailVerificationToken == token
+        try
+        {
+            var result = await _auth.VerifyEmailAsync(dto);
+
+            if (!result)
+                return BadRequest(
+                    ApiResponse<string>.FailResponse(
+                        "Invalid or expired code"
+                    )
+                );
+
+            return Ok(
+                ApiResponse<string>.SuccessResponse(
+                    "Email verified successfully"
+                )
+            );
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(
+                ApiResponse<string>.FailResponse(
+                    ex.Message
+                )
+            );
+        }
+    }
+
+
+    [HttpPost("forgot-password")]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordDto dto)
+    {
+        var code = await _auth.ForgotPasswordAsync(dto);
+
+        return Ok(
+            ApiResponse<string>.SuccessResponse(
+                code,
+                "OTP sent successfully"
+            )
+        );
+    }
+
+    [HttpPost("reset-password")]
+    public async Task<IActionResult> ResetPassword(ResetPasswordDto dto)
+    {
+        var result = await _auth.ResetPasswordAsync(dto);
+
+        if (!result)
+            return BadRequest(
+                ApiResponse<string>.FailResponse(
+                    "Invalid or expired code"
+                )
             );
 
-        if (user == null)
-            return BadRequest("Invalid token");
-
-        if (user.VerificationTokenExpiry < DateTime.UtcNow)
-            return BadRequest("Token expired");
-
-        user.EmailConfirmed = true;
-
-        user.EmailVerificationToken = null;
-
-        user.VerificationTokenExpiry = null;
-
-        await _context.SaveChangesAsync();
-
-        return Ok("Email verified successfully");
+        return Ok(
+            ApiResponse<string>.SuccessResponse(
+                "Password reset successfully"
+            )
+        );
     }
+
+    
 
 }

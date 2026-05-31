@@ -24,6 +24,11 @@ public class User : BaseEntity
 
     public DateTime? RefreshTokenExpiry { get; set; }
 
+    public string? VerificationCode { get; set; }
+
+    public DateTime? VerificationCodeExpiry { get; set; }
+
+    public bool IsActive { get; set; } = true;
 
     public DateTime? LastLoginAt { get; set; }
 

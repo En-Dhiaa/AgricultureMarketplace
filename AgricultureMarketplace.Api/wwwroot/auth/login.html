@@ -1,0 +1,86 @@
+﻿<!-- login.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | مزرعتي الذكية</title>
+    <link rel="stylesheet" href="/css/app.css">
+    <script src="/js/i18n.js"></script>
+    <script src="/js/theme.js"></script>
+    <script src="/js/auth.js"></script>
+    <link rel="stylesheet" href="/auth/register.html">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="agri-bg">
+    <div class="container">
+        <div class="card glass-card">
+            <!-- Header with language and theme -->
+            <div class="card-header">
+                <div class="lang-switch">
+                    <button onclick="switchLang('ar')" class="lang-btn active" id="lang-ar">عربي</button>
+                    <button onclick="switchLang('en')" class="lang-btn" id="lang-en">EN</button>
+                </div>
+                <button onclick="toggleTheme()"
+                        class="theme-btn"
+                        id="theme-toggle">
+                </button>
+            </div>
+
+            <!-- Logo and Title -->
+            <div class="logo-area">
+                <i class="fas fa-seedling logo-icon"></i>
+                <h1 class="title" data-i18n="login_title">مرحباً في مزرعتي</h1>
+                <p class="subtitle" data-i18n="login_subtitle">سجل الدخول لإدارة محصولك</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="return false;">
+                <div class="input-group">
+                    <label class="bilingual-label">
+                        <span class="ar-text" data-i18n="email_ar">البريد الإلكتروني</span>
+                        <span class="en-text">Email</span>
+                    </label>
+                    <div class="input-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" class="form-input "
+                               placeholder="farmer@example.com" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label class="bilingual-label">
+                        <span class="ar-text" data-i18n="password_ar">كلمة المرور</span>
+                        <span class="en-text">Password</span>
+                    </label>
+                    <div class="input-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" class="form-input "
+                               placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" onclick="login()" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span data-i18n="login_btn">دخول</span>
+                </button>
+            </form>
+
+            <!-- Register Link -->
+            <div class="footer-link">
+                <i class="fas fa-sprout"></i>
+                <span data-i18n="no_account">ليس لديك حساب؟</span>
+                <a href="register.html" id="registerLink" class="link">
+                    <span data-i18n="register_link">إنشاء حساب جديد</span>
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="i18n.js"></script>
+    <script src="theme.js"></script>
+    <script src="auth.js"></script>
+</body>
+</html>

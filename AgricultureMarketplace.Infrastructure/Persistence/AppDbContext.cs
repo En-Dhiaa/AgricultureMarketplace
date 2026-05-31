@@ -1,53 +1,65 @@
-﻿
-using Microsoft.EntityFrameworkCore;
-using AgricultureMarketplace.Domain.Entities;
-using AgricultureMarketplace.Application.Interfaces;
+﻿using Microsoft.EntityFrameworkCore;
+
 using AgricultureMarketplace.Domain.Common;
+
+using AgricultureMarketplace.Domain.Entities;
+
+using System.Reflection;
 
 namespace AgricultureMarketplace.Infrastructure.Persistence;
 
 public class AppDbContext : DbContext
 {
     public AppDbContext(
-     DbContextOptions<AppDbContext> options,
-     ICurrentUserService currentUser)
-     : base(options)
+        DbContextOptions<AppDbContext> options)
+        : base(options)
     {
-        _currentUser = currentUser;
-    }
-    private readonly ICurrentUserService _currentUser;
-    public DbSet<User> Users => Set<User>();
-
-    //------------------------- يخفي المحذوف تلقائيًا
-
-    private static void SetGlobalQueryFilter<TEntity>(
-    ModelBuilder builder)
-    where TEntity : BaseEntity
-    {
-        builder.Entity<TEntity>()
-            .HasQueryFilter(x => !x.IsDeleted);
     }
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    public DbSet<User> Users { get; set; }
+
+    public DbSet<Product> Products { get; set; }
+
+    public DbSet<ProductImage> ProductImages { get; set; }
+
+    public DbSet<Conversation> Conversations { get; set; }
+
+    public DbSet<Message> Messages { get; set; }
+
+    protected override void OnModelCreating(
+        ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
 
         foreach (var entityType in modelBuilder.Model.GetEntityTypes())
         {
-            if (typeof(Domain.Common.BaseEntity)
+            if (typeof(BaseEntity)
                 .IsAssignableFrom(entityType.ClrType))
             {
                 var method = typeof(AppDbContext)
-                    .GetMethod(nameof(SetGlobalQueryFilter),
-                        System.Reflection.BindingFlags.NonPublic |
-                        System.Reflection.BindingFlags.Static)!
-                    .MakeGenericMethod(entityType.ClrType);
+                    .GetMethod(
+                        nameof(SetSoftDeleteFilter),
+                        BindingFlags.NonPublic |
+                        BindingFlags.Static
+                    )
+                    ?.MakeGenericMethod(entityType.ClrType);
 
-                method.Invoke(null, new object[] { modelBuilder });
+                method?.Invoke(null, new object[]
+                {
+                    modelBuilder
+                });
             }
         }
     }
-    //---------------------------------
+
+    private static void SetSoftDeleteFilter<TEntity>(
+        ModelBuilder builder)
+        where TEntity : BaseEntity
+    {
+        builder.Entity<TEntity>()
+            .HasQueryFilter(x => !x.IsDeleted);
+    }
+
     public override async Task<int> SaveChangesAsync(
         CancellationToken cancellationToken = default)
     {
@@ -63,9 +75,6 @@ public class AppDbContext : DbContext
                     entry.Entity.CreatedAt =
                         DateTime.UtcNow;
 
-                    entry.Entity.CreatedBy =
-                        _currentUser.UserId;
-
                     break;
 
                 case EntityState.Modified:
@@ -73,22 +82,17 @@ public class AppDbContext : DbContext
                     entry.Entity.UpdatedAt =
                         DateTime.UtcNow;
 
-                    entry.Entity.UpdatedBy =
-                        _currentUser.UserId;
-
                     break;
 
                 case EntityState.Deleted:
 
-                    entry.State = EntityState.Modified;
+                    entry.State =
+                        EntityState.Modified;
 
                     entry.Entity.IsDeleted = true;
 
                     entry.Entity.DeletedAt =
                         DateTime.UtcNow;
-
-                    entry.Entity.DeletedBy =
-                        _currentUser.UserId;
 
                     break;
             }

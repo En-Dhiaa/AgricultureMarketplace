@@ -158,6 +158,13 @@ public class AuthService : IAuthService
         var user = await _context.Users
             .FirstOrDefaultAsync(x => x.Email == dto.Email);
 
+        if (!user.IsActive)
+            throw new Exception(
+                "ACCOUNT_DISABLED"
+
+            );
+
+
         if (user == null)
             //throw new Exception("Invalid email");
             throw new Exception("INVALID_EMAIL");

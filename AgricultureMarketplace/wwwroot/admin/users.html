@@ -1,0 +1,853 @@
+﻿
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>إدارة المستخدمين | لوحة التحكم</title>
+
+    <!-- Styles & Fonts -->
+    <link rel="stylesheet" href="../css/app.css"> <!-- preserved original link -->
+    <script src="../js/auth-guard.js"></script>   <!-- preserved original script -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts: Cairo + fallback -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif;
+            background: #f4f6f9;
+            padding: 24px 16px;
+            min-height: 100vh;
+        }
+
+        /* container - RESPONSIVE spacing */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 8px;
+        }
+
+        /* card with better shadow and responsive radius */
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.02);
+            padding: 24px 20px;
+            transition: all 0.2s ease;
+        }
+
+        /* top bar flexible */
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+            .top-bar h2 {
+                font-size: 1.6rem;
+                font-weight: 700;
+                background: linear-gradient(135deg, #1f2b48, #2c3e66);
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+                letter-spacing: -0.3px;
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+                .top-bar h2 i {
+                    color: #2c3e66;
+                    background: none;
+                    -webkit-background-clip: unset;
+                    background-clip: unset;
+                }
+
+        /* search & filter row (new: name + email + role) */
+        .search-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 28px;
+            align-items: flex-end;
+            background: #f9fafc;
+            padding: 16px 18px;
+            border-radius: 28px;
+            border: 1px solid #eef2f6;
+        }
+
+        .search-group {
+            flex: 1;
+            min-width: 180px;
+        }
+
+            .search-group label {
+                display: block;
+                font-size: 0.75rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+                color: #5b6e8c;
+                margin-bottom: 6px;
+            }
+
+        .input-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+            .input-icon i {
+                position: absolute;
+                right: 14px;
+                color: #94a3b8;
+                font-size: 0.9rem;
+                pointer-events: none;
+            }
+
+            .input-icon input,
+            .input-icon select {
+                width: 100%;
+                padding: 12px 40px 12px 16px;
+                border-radius: 60px;
+                border: 1px solid #e2e8f0;
+                background: white;
+                font-family: 'Cairo', sans-serif;
+                font-size: 0.9rem;
+                transition: all 0.2s;
+                outline: none;
+            }
+
+                .input-icon input:focus,
+                .input-icon select:focus {
+                    border-color: #3b82f6;
+                    box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+                }
+
+        /* refresh button with better icon and spacing */
+        .btn-refresh {
+            background: #1e293b;
+            color: white;
+            padding: 10px 22px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+            .btn-refresh:hover {
+                background: #0f172a;
+                transform: translateY(-1px);
+            }
+
+        /* table responsive wrapper */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 18px;
+            margin-top: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: center;
+            border-bottom: 1px solid #edf2f7;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #f8fafd;
+            font-weight: 700;
+            color: #1e2a3e;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+        }
+
+        tr:hover td {
+            background-color: #fafcff;
+        }
+
+        /* status badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            width: fit-content;
+            margin: 0 auto;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .status-inactive {
+            background: #ffe4e2;
+            color: #b91c1c;
+        }
+
+        /* BUTTONS - enhanced with icons and responsive spacing */
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            font-family: 'Cairo', sans-serif;
+        }
+
+            .btn i {
+                font-size: 0.9rem;
+            }
+
+        .btn-add {
+            background: #16a34a;
+            color: white;
+        }
+
+            .btn-add:hover {
+                background: #15803d;
+                transform: scale(1.02);
+            }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+
+            .btn-delete:hover {
+                background: #dc2626;
+            }
+
+        .btn-disable {
+            background: #f59e0b;
+            color: white;
+        }
+
+            .btn-disable:hover {
+                background: #d97706;
+            }
+
+        .btn-enable {
+            background: #3b82f6;
+            color: white;
+        }
+
+            .btn-enable:hover {
+                background: #2563eb;
+            }
+
+        /* empty row message */
+        .empty-row td {
+            padding: 40px;
+            text-align: center;
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+
+        /* responsive fine-tuning */
+        @media (max-width: 768px) {
+            body {
+                padding: 16px 12px;
+            }
+
+            .card {
+                padding: 18px 14px;
+            }
+
+            th, td {
+                padding: 10px 8px;
+                font-size: 0.8rem;
+            }
+
+            .btn {
+                padding: 6px 12px;
+                font-size: 0.7rem;
+            }
+
+            .action-buttons {
+                gap: 6px;
+            }
+
+            .top-bar h2 {
+                font-size: 1.3rem;
+            }
+
+            .search-section {
+                padding: 14px;
+                gap: 12px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .action-buttons {
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .btn {
+                justify-content: center;
+            }
+        }
+
+        /* toast-like from original toast.js - ensure visual consistency */
+        .toast-message {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: #1e293b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            z-index: 999;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.1);
+            direction: rtl;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="card">
+            <!-- top bar with title + refresh icon updated -->
+            <div class="top-bar">
+                <h2>
+                    <i class="fas fa-users-gear"></i>
+                    إدارة المستخدمين
+                </h2>
+                <button class="btn-refresh" onclick="loadUsers()">
+                    <i class="fas fa-arrows-rotate"></i> تحديث البيانات
+                </button>
+            </div>
+
+            <!-- enhanced search area: by name, email, AND role -->
+            <div class="search-section">
+                <div class="search-group">
+                    <label><i class="fas fa-user"></i> الاسم</label>
+                    <div class="input-icon">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchName" placeholder="ابحث بالاسم الكامل..." onkeyup="filterUsers()">
+                    </div>
+                </div>
+                <div class="search-group">
+                    <label><i class="fas fa-envelope"></i> الإيميل</label>
+                    <div class="input-icon">
+                        <i class="fas fa-at"></i>
+                        <input type="text" id="searchEmail" placeholder="البريد الإلكتروني..." onkeyup="filterUsers()">
+                    </div>
+                </div>
+                <div class="search-group">
+                    <label><i class="fas fa-user-tag"></i> الدور (Role)</label>
+                    <div class="input-icon">
+                        <i class="fas fa-chevron-down"></i>
+                        <select id="searchRole" onchange="filterUsers()">
+                            <option value="">الكل</option>
+                            <option value="Admin">مدير</option>
+                            <option value="User">مستخدم</option>
+                            <option value="Manager">مدير قسم</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- table wrapper for horizontal scroll on small devices -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-user-circle"></i> الاسم</th>
+                            <th><i class="fas fa-envelope"></i> الإيميل</th>
+                            <th><i class="fas fa-briefcase"></i> الدور</th>
+                            <th><i class="fas fa-circle-info"></i> الحالة</th>
+                            <th><i class="fas fa-sliders-h"></i> العمليات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTable">
+                        <tr class="empty-row"><td colspan="5">جاري تحميل المستخدمين... <i class="fas fa-spinner fa-spin"></i></td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/toast.js"></script>
+    <script>
+        // ---------- authentication & admin check (preserved) ----------
+        if (typeof requireLogin === 'function') requireLogin();
+        if (typeof requireAdmin === 'function') requireAdmin();
+
+        // ----- API endpoint (original used) -----
+        const API = "https://localhost:7144/api/admin/users";
+
+        // Global users array
+        let usersData = [];
+
+        // Helper to get auth headers
+        function getAuthHeaders() {
+            const token = localStorage.getItem("token");
+            return {
+                "Authorization": "Bearer " + token,
+                "Content-Type": "application/json"
+            };
+        }
+
+        // load users from API
+        async function loadUsers() {
+            try {
+                const res = await fetch(API, { headers: getAuthHeaders() });
+                if (!res.ok) throw new Error("فشل تحميل البيانات");
+                const data = await res.json();
+                usersData = data;
+                render(usersData);
+            } catch (err) {
+                console.error(err);
+                const tbody = document.getElementById("usersTable");
+                if (tbody) tbody.innerHTML = `<tr class="empty-row"><td colspan="5">⚠️ تعذر تحميل البيانات. تأكد من الاتصال بالخادم.</td></tr>`;
+                if (typeof showToast === 'function') showToast("خطأ في تحميل المستخدمين", "error");
+            }
+        }
+
+        // main render function with roles & status icons enhancement
+        function render(data) {
+            const table = document.getElementById("usersTable");
+            if (!table) return;
+
+            if (!data || data.length === 0) {
+                table.innerHTML = `<tr class="empty-row"><td colspan="5">📭 لا يوجد مستخدمون مطابقون للبحث</td></tr>`;
+                return;
+            }
+
+            table.innerHTML = "";
+            data.forEach(u => {
+                // role display with icon
+                let roleIcon = "";
+                let roleText = u.role || "غير محدد";
+                if (roleText.toLowerCase() === "admin") roleIcon = "<i class='fas fa-shield-alt' style='color:#b45309;'></i>";
+                else if (roleText.toLowerCase() === "manager") roleIcon = "<i class='fas fa-chart-line' style='color:#2b6e9b;'></i>";
+                else roleIcon = "<i class='fas fa-user' style='color:#3b82f6;'></i>";
+
+                // status badge with icons
+                const isActive = u.isActive === true;
+                const statusHtml = isActive
+                    ? `<span class="status-badge status-active"><i class="fas fa-check-circle"></i> نشط</span>`
+                    : `<span class="status-badge status-inactive"><i class="fas fa-ban"></i> موقوف</span>`;
+
+                // action buttons with improved icons
+                const toggleButton = isActive
+                    ? `<button class="btn btn-disable" onclick="disableUser('${u.id}')"><i class="fas fa-stop-circle"></i> إيقاف</button>`
+                    : `<button class="btn btn-enable" onclick="enableUser('${u.id}')"><i class="fas fa-play-circle"></i> تفعيل</button>`;
+
+                const deleteButton = `<button class="btn btn-delete" onclick="deleteUser('${u.id}')"><i class="fas fa-trash-alt"></i> حذف</button>`;
+
+                const row = `
+                    <tr>
+                        <td><i class="fas fa-user-pen" style="margin-left: 6px; color:#6c757d;"></i> ${escapeHtml(u.fullName) || '—'}</td>
+                        <td><i class="fas fa-envelope" style="margin-left: 6px; color:#6c757d;"></i> ${escapeHtml(u.email) || '—'}</td>
+                        <td>${roleIcon} <span style="margin-right: 6px;">${escapeHtml(roleText)}</span></td>
+                        <td>${statusHtml}</td>
+                        <td><div class="action-buttons">${toggleButton} ${deleteButton}</div></td>
+                    </tr>
+                `;
+                table.innerHTML += row;
+            });
+        }
+
+        // simple XSS protection
+        function escapeHtml(str) {
+            if (!str) return "";
+            return str.replace(/[&<>]/g, function (m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function (c) {
+                return c;
+            });
+        }
+
+        // FILTER: by name, email AND role (full-text search case-insensitive)
+        function filterUsers() {
+            const nameQuery = document.getElementById("searchName")?.value.trim().toLowerCase() || "";
+            const emailQuery = document.getElementById("searchEmail")?.value.trim().toLowerCase() || "";
+            const roleQuery = document.getElementById("searchRole")?.value || "";
+
+            let filtered = [...usersData];
+
+            if (nameQuery) {
+                filtered = filtered.filter(user =>
+                    (user.fullName && user.fullName.toLowerCase().includes(nameQuery))
+                );
+            }
+            if (emailQuery) {
+                filtered = filtered.filter(user =>
+                    user.email && user.email.toLowerCase().includes(emailQuery)
+                );
+            }
+            if (roleQuery) {
+                filtered = filtered.filter(user =>
+                    user.role && user.role.toLowerCase() === roleQuery.toLowerCase()
+                );
+            }
+            render(filtered);
+        }
+
+        // ----- API interaction methods with toast & reload -----
+        async function disableUser(id) {
+            try {
+                const response = await fetch(`${API}/${id}/disable`, {
+                    method: "PATCH",
+                    headers: getAuthHeaders()
+                });
+                if (!response.ok) throw new Error("تعذر إيقاف المستخدم");
+                if (typeof showToast === 'function') showToast("✅ تم إيقاف المستخدم بنجاح", "warning");
+                else console.log("تم إيقاف المستخدم");
+                await loadUsers();
+            } catch (err) {
+                console.error(err);
+                if (typeof showToast === 'function') showToast("❌ فشل إيقاف المستخدم", "error");
+            }
+        }
+
+        async function enableUser(id) {
+            try {
+                const response = await fetch(`${API}/${id}/enable`, {
+                    method: "PATCH",
+                    headers: getAuthHeaders()
+                });
+                if (!response.ok) throw new Error("تعذر تفعيل المستخدم");
+                if (typeof showToast === 'function') showToast("✅ تم تفعيل المستخدم", "success");
+                await loadUsers();
+            } catch (err) {
+                console.error(err);
+                if (typeof showToast === 'function') showToast("❌ فشل التفعيل", "error");
+            }
+        }
+
+        async function deleteUser(id) {
+            if (!confirm("⚠️ هل أنت متأكد من حذف هذا المستخدم نهائياً؟")) return;
+            try {
+                const response = await fetch(`${API}/${id}`, {
+                    method: "DELETE",
+                    headers: getAuthHeaders()
+                });
+                if (!response.ok) throw new Error("فشل الحذف");
+                if (typeof showToast === 'function') showToast("🗑️ تم حذف المستخدم", "error");
+                await loadUsers();
+            } catch (err) {
+                console.error(err);
+                if (typeof showToast === 'function') showToast("❌ خطأ أثناء الحذف", "error");
+            }
+        }
+
+        // initial search binding and additional realtime triggers
+        function bindSearchEvents() {
+            const nameInput = document.getElementById("searchName");
+            const emailInput = document.getElementById("searchEmail");
+            const roleSelect = document.getElementById("searchRole");
+            if (nameInput) nameInput.addEventListener("input", filterUsers);
+            if (emailInput) emailInput.addEventListener("input", filterUsers);
+            if (roleSelect) roleSelect.addEventListener("change", filterUsers);
+        }
+
+        // preserve original refresh via top button, load on start
+        window.loadUsers = loadUsers;
+        window.disableUser = disableUser;
+        window.enableUser = enableUser;
+        window.deleteUser = deleteUser;
+        window.filterUsers = filterUsers;
+
+        // ensures responsive and search works after DOM ready
+        document.addEventListener("DOMContentLoaded", () => {
+            bindSearchEvents();
+            loadUsers();
+        });
+    </script>
+
+    <!-- small style addition to ensure toast from /js/toast.js is compatible but also fallback friendly -->
+</body>
+</html>
+
+<!--<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>إدارة المستخدمين</title>
+
+    <link rel="stylesheet" href="../css/app.css">
+    <script src="../js/auth-guard.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: Cairo, sans-serif;
+            background: #f4f6f9;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+        }
+
+        th {
+            background: #f1f1f1;
+        }
+
+        .btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-add {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-disable {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-enable {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        input {
+            padding: 8px;
+            width: 250px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="card">
+
+            <div class="top-bar">
+                <h2>إدارة المستخدمين</h2>
+
+                <button class="btn btn-add" onclick="loadUsers()">
+                    <i class="fas fa-refresh"></i> تحديث
+                </button>
+            </div>
+
+            <input type="text" placeholder="بحث بالإيميل..." onkeyup="search(this.value)">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>الاسم</th>
+                        <th>الإيميل</th>
+                        <th>الدور</th>
+                        <th>الحالة</th>
+                        <th>العمليات</th>
+                    </tr>
+                </thead>
+
+                <tbody id="usersTable"></tbody>
+            </table>
+
+        </div>
+
+    </div>
+
+    <script src="/js/toast.js"></script>
+
+    <script>
+        requireLogin();
+        requireAdmin();
+
+
+const API = "https://localhost:7144/api/admin/users";
+        const authHeaders = {
+            "Authorization":
+                "Bearer " +
+                localStorage.getItem("token")
+        };
+let usersData = [];
+
+        async function loadUsers() {
+
+            const res = await fetch(API, {
+                headers: {
+                    "Authorization":
+                        "Bearer " + localStorage.getItem("token")
+                }
+            });
+
+            const data = await res.json();
+
+            usersData = data;
+
+            render(data);
+        }
+
+function render(data) {
+
+    const table = document.getElementById("usersTable");
+
+    table.innerHTML = "";
+
+    data.forEach(u => {
+
+        table.innerHTML += `
+        <tr>
+            <td>${u.fullName}</td>
+            <td>${u.email}</td>
+            <td>${u.role}</td>
+            <td>${u.isActive ? "نشط" : "موقوف"}</td>
+            <td>
+
+                ${u.isActive
+                    ? `<button class="btn btn-disable" onclick="disableUser('${u.id}')">إيقاف</button>`
+                    : `<button class="btn btn-enable" onclick="enableUser('${u.id}')">تفعيل</button>`}
+
+                <button class="btn btn-delete" onclick="deleteUser('${u.id}')">
+                    حذف
+                </button>
+
+            </td>
+        </tr>`;
+    });
+}
+
+async function disableUser(id) {
+
+    await fetch(
+        `${API}/${id}/disable`,
+        {
+            method: "PATCH",
+
+            headers: {
+                "Authorization":
+                    "Bearer " + localStorage.getItem("token")
+            }
+        });
+
+    showToast("تم إيقاف المستخدم", "warning");
+
+    loadUsers();
+}
+
+async function enableUser(id) {
+
+    await fetch(
+        `${API}/${id}/enable`,
+        {
+            method: "PATCH",
+
+            headers: {
+                "Authorization":
+                    "Bearer " + localStorage.getItem("token")
+            }
+        });
+
+    showToast("تم تفعيل المستخدم", "success");
+
+    loadUsers();
+}
+
+async function deleteUser(id) {
+
+    await fetch(
+        `${API}/${id}`,
+        {
+            method: "DELETE",
+
+            headers: {
+                "Authorization":
+                    "Bearer " + localStorage.getItem("token")
+            }
+        });
+
+    showToast("تم حذف المستخدم", "error");
+
+    loadUsers();
+}
+
+function search(value) {
+
+    const filtered = usersData.filter(u =>
+        u.email.toLowerCase().includes(value.toLowerCase())
+    );
+
+    render(filtered);
+}
+
+loadUsers();
+    </script>
+
+</body>
+</html>-->

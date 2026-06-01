@@ -326,8 +326,30 @@ async function login() {
 
         setTimeout(() => {
 
-            window.location.href =
-                "/dashboard.html";
+            const token =
+                localStorage.getItem("token");
+
+            const payload =
+                JSON.parse(
+                    atob(token.split('.')[1])
+                );
+
+            const role =
+                payload[
+                "http://schemas.microsoft.com/ws/2008/06/identity/claims/role"
+                ];
+
+            if (role === "Admin") {
+
+                window.location.href =
+                    "/admin/users.html";
+
+            }
+            else {
+
+                window.location.href =
+                    "/dashboard.html";
+            }
 
         }, 1200);
 

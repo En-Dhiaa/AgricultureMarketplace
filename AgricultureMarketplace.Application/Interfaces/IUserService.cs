@@ -15,4 +15,6 @@ public interface IUserService
     Task EnableAsync(Guid id);
 
     Task DeleteAsync(Guid id);
+
+    Task<UserStatisticsDto> GetStatisticsAsync();
 }

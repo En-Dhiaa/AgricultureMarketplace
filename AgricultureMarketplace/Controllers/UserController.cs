@@ -1,4 +1,5 @@
 ﻿using AgricultureMarketplace.Application.Interfaces;
+using AgricultureMarketplace.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,7 +17,7 @@ public class UserController : ControllerBase
         _currentUser = currentUser;
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpGet("profile")]
     public IActionResult Profile()
     {
@@ -29,4 +30,14 @@ public class UserController : ControllerBase
             Authenticated = _currentUser.IsAuthenticated
         });
     }
+
+
+    //[HttpGet("statistics")]
+    //public async Task<IActionResult> Statistics()
+    //{
+    //    return Ok(
+    //        await _users.GetStatisticsAsync()
+    //    );
+    //}
+
 }

@@ -124,4 +124,31 @@ public class UserService : IUserService
         _context.Users.Remove(user);
         await _context.SaveChangesAsync();
     }
+
+
+    public async Task<UserStatisticsDto>
+GetStatisticsAsync()
+    {
+        return new UserStatisticsDto
+        {
+            TotalUsers =
+                await _context.Users.CountAsync(),
+
+            ActiveUsers =
+                await _context.Users
+                    .CountAsync(x => x.IsActive),
+
+            DisabledUsers =
+                await _context.Users
+                    .CountAsync(x => !x.IsActive),
+
+            Admins =
+                await _context.Users
+                    .CountAsync(x => x.Role == "Admin"),
+
+            Customers =
+                await _context.Users
+                    .CountAsync(x => x.Role == "Customer")
+        };
+    }
 }

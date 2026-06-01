@@ -25,8 +25,8 @@ function updateThemeIcon() {
     const isDark = document.documentElement.classList.contains("dark");
 
     icon.src = isDark
-        ? "https://cdn-icons-png.flaticon.com/512/869/869869.png"   // sun
-        : "https://cdn-icons-png.flaticon.com/512/1164/1164954.png"; // moon
+        ? "https://img.icons8.com/?size=100&id=H3yHeysB1dxv&format=png&color=000000"   // sun
+        : "https://img.icons8.com/?size=100&id=45475&format=png&color=000000"; // moon
 }
 
 function initTheme() {
